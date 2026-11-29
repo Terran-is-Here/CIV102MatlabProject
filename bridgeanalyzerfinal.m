@@ -226,7 +226,7 @@ mainDeckGlueProperties = constructGlueObject([10 10 15], [1.27 1.27*2 1.27*3]);
 
 bridgeDesign3_Spine = [
    % Used for actual geometry  calculations
-    constructBridgeGeometryObject(1.27,97.46-2.54,1.27+1.27*2,82.5-1.27) %web tall right
+    constructBridgeGeometryObject(1.27,97.46-2.54*1.5,1.27+1.27*2,82.5-1.27) %web tall right
     constructBridgeGeometryObject(17.5,0,0,0) %purely for overhangs
 
     % Main Deck Objects
@@ -246,7 +246,7 @@ bridgeDesign3_Spine = [
     constructBridgeGeometryObject(9,1.27,1.27+1.27*2,72.13)
 
     % web 
-    constructBridgeGeometryObject(1.27,97.46-2.54,1.27+1.27*2,17.5) %web tall left
+    constructBridgeGeometryObject(1.27,97.46-2.54*1.5,1.27+1.27*2,17.5) %web tall left
 
     % bottom
     constructBridgeGeometryObject(65,1.27,98.73,17.5)      
@@ -254,7 +254,7 @@ bridgeDesign3_Spine = [
 
 bridgeDesign3_SpineLess = [
     % Used for actual geometry  calculations
-    constructBridgeGeometryObject(1.27,97.46-2.54,1.27+1.27*2,82.5-1.27) %web tall right
+    constructBridgeGeometryObject(1.27,97.46-2.54*1.5,1.27+1.27*2,82.5-1.27) %web tall right
     constructBridgeGeometryObject(17.5,0,0,0) %purely for overhangs
 
     % Main Deck Objects
@@ -269,7 +269,7 @@ bridgeDesign3_SpineLess = [
     constructBridgeGeometryObject(9,1.27,1.27+1.27*2,72.13)
 
     % web 
-    constructBridgeGeometryObject(1.27,97.46-2.54,1.27+1.27*2,17.5) %web tall left
+    constructBridgeGeometryObject(1.27,97.46-2.54*1.5,1.27+1.27*2,17.5) %web tall left
 
     % bottom
     constructBridgeGeometryObject(65,1.27,98.73,17.5)      
@@ -282,9 +282,12 @@ bridgeSection3 = BridgeNodeConstructor(bridgeDesign3_SpineLess,mainDeckGluePrope
 
 
 bridgeNodeContainer = [bridgeSection3; bridgeSection1; bridgeSection2];
-% Bridge Member Locations
-bridgeDiaphragmLocations = round(linspace(1,simConfigs.resolution+1, 8)); %assume evenly spaced
 
+% Bridge Diaphragm Locations
+bridgeDiaphragmLocations = round(linspace(1,simConfigs.resolution+1, 10)); %assume evenly spaced
+
+% input mm from left 
+%bridgeDiaphragmLocations = [1 12 204 201 520 195 291 2490]./dx %for unevenly spaced
 
 %% Failure Mode Analysis
 for nodeNumber = 1:length(bridgeNodeContainer) %For every node within the bridge..
