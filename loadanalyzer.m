@@ -30,15 +30,13 @@ bendingMomentDiagrami = zeros(n_train, simConfigs.resolution+1);
 trainLoadPositions = [-856 -680 -516	-340	-176	0]/dx; %right-most value is locomotive
 
 % == Uniform Train Weight ==
-%totalTrainWeight = 400; % in terms of Newtons
-%cartWeights = ones(1,3).*totalTrainWeight/3; % Assume that the cartWeights is arranged in Cart 2, Cart 1, Locomotive. 
+% totalTrainWeight = 400; % in terms of Newtons
+% cartWeights = ones(1,3).*totalTrainWeight/3; % Assume that the cartWeights is arranged in Cart 2, Cart 1, Locomotive. 
 % trainLoads = ones(1,6).*totalTrainWeight/6*-1; %initial load is fully uniformly distributed
-
-
 
 % Custom Weight Section
 % Input train loads in terms of Cart 1, Cart 2, Locomotive. 
-[totalTrainWeight, trainLoads] =updateTrainLoads([230,135,319.7]);
+  [totalTrainWeight, trainLoads] =updateTrainLoads([135,135,182]);
 
 %% Functions
 % numerical integral
@@ -47,7 +45,6 @@ function out = NumericalIntegral(arr, dx)
     arr double  %data array to "integrate" over
     dx double = 1 %scaling value 
     end
-    
     out = zeros(1,size(arr,2));
     currentvalue = 0;
     for index = 1:size(arr,2)
@@ -61,12 +58,9 @@ function mask = TrimLoads(nodePositions, resolution) % Trims loads to not be eff
         nodePositions double
         resolution double = 1200 
     end
-
     % If nodes are in [0,resolution] -> 1
     % else, not included (i.e. off the bridge) 
     mask = double((nodePositions >=0 ) & (nodePositions <= resolution));
-    
-   
 end
 
 % Take in a new set of cart weights, update axle loads and total train
@@ -113,6 +107,7 @@ for iteration = 1:n_train %step through each node, where iteration is the node a
     bendingMomentDiagrami(iteration,:) = NumericalIntegral(shearForceDiagrami(iteration,:),dx); %scale by factor
 end
 
+%% Data Processing
 % note that we only really care about the magnitude of the shear force
 % present for our member, not the direction 
 buffer1 = max(shearForceDiagrami,[],"ComparisonMethod","abs"); 
@@ -124,32 +119,45 @@ maxShearForceData = abs(max([buffer1;flippedMaxshearForceData],[],"ComparisonMet
 buffer2 = max(bendingMomentDiagrami,[],"ComparisonMethod","abs");
 flippedMaxBendingMomentData = flip(buffer2)
 maxBendingMomentdata = max([buffer2;flippedMaxBendingMomentData])
-%plot(linspace(1,1200,1201),bendingMomentDiagrami(1,:))
 
-
+% plotting stuff
 x_space = linspace(1,L,simConfigs.resolution+1);
-figure(1)
+
+%% SFE Diagram
+figure(Name="SFE",NumberTitle="off") 
 hold on
-plot(x_space,maxShearForceData)
+
+% plotting max value
+[minY1, minX1] = max(maxShearForceData); %find max value
+displayText1 = sprintf("(%g, %g)",minX1,minY1); %display text formatting 
+plot(minX1,minY1, 'ro','MarkerSize',5) % plot point w/text formatting
+text(minX1,minY1,displayText1,'VerticalAlignment','top','HorizontalAlignment','center')
+
+plot(x_space,maxShearForceData, 'b') %plotting SFE
 yline(0)
-legend("Shear Force")
-ylabel("Shear Force (N)")
+legend("Max Shear Force","Shear Force")
+ylabel("Shear Force (N) (abs)")
 xlabel("Distance along Beam (mm)")
+title("Shear Force Envelope (abs) for "+ totalTrainWeight + "N")
 hold off
 
-
-figure(2)
+%% BME Diagram
+figure(Name="BME",NumberTitle="off") 
 hold on
-plot(x_space,maxBendingMomentdata)
+% plotting max value
+[minY2, minX2] = max(maxBendingMomentdata); %find max value
+displayText2 = sprintf("(%g, %g)",minX2,minY2);%display text formatting 
+plot(minX2,minY2, 'ro','MarkerSize',5) % plot point w/text formatting
+text(minX2,minY2,displayText2,'VerticalAlignment','top','HorizontalAlignment','center')
+
+plot(x_space,maxBendingMomentdata, 'b') %plot BME
 set(gca, 'YDir', 'reverse')
 yline(0)
-legend("Bending Moment")
+legend("Max Bending Moment","Bending Moment")
 ylabel("Bending Moment (N*mm)")
 xlabel("Distance along Beam (mm)")
+title("Bending Moment Envelope for " + totalTrainWeight + "N")
 hold off
 
 resolution = simConfigs.resolution; %purely for bridgeanalyzer's variable convention
 save("bridgeloads.mat","maxShearForceData", "maxBendingMomentdata", "totalTrainWeight","resolution")
-
-
-%% Stress / Potential Failure Mode Simulation
