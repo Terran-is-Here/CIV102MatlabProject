@@ -70,6 +70,7 @@ function arr = BridgeNodeConstructor(bridgeGeometry,bridgeGlueGeometry,L,deckThi
     totalArea = 0; numerator = 0; 
     for number = 1:length(bridgeGeometry)
         geometricObject = bridgeGeometry(number); % per geometric object
+        
         objectArea = geometricObject.width * geometricObject.height; %find area
         totalArea = totalArea + objectArea; % increment total area 
     
@@ -231,6 +232,7 @@ design0 = [
     ];
 
 bridgeNodeContainer = BridgeNodeConstructor(design0,mainDeckGlueProperties,1200,1.27,simConfigs, 80,true,true);
+%bridgeNodeContainer = BridgeNodeConstructor(design0,mainDeckGlueProperties,1200,1.27,simConfigs, 80,false,true);
 % Bridge Diaphragm Locations
 bridgeDiaphragmLocations = [1 401 801 1201]./simConfigs.dx; %for unevenly spaced
 %% Failure Mode Analysis
@@ -350,9 +352,7 @@ end
 % Failure (Case 2), Web Member Shear Failure (3), Failure Mode (4) 
 % In other words, each will be a 9x1 array containing all these values. 
 for nodeNumber = 1:length(bridgeNodeContainer)
-    if nodeNumber == 401
-        disp("hi")
-    end
+   
     IBN = bridgeNodeContainer(nodeNumber); % Get each individualNode 
     maxShearForce = abs(maxShearForceData(nodeNumber)); 
     maxBendingMoment = maxBendingMomentdata(nodeNumber); 
@@ -546,19 +546,18 @@ figure(Name="Elevation View",NumberTitle="off")
 hold on
 set(gca, 'YDir', 'reverse')
 ylim([-100 500])
-yline(0)
-plot(x,[bridgeNodeContainer.deckThickness])
-plot(x,[bridgeNodeContainer.sectionHeight])
+yline(0,"DisplayName","Top of Briddge")
+plot(x,[bridgeNodeContainer.deckThickness],"DisplayName","Bottom of Deck")
+plot(x,[bridgeNodeContainer.sectionHeight], "DisplayName","Bottom of Bridge")
 plot(x,[bridgeNodeContainer.nodeCentroid], "DisplayName","Node Centroid Depth")
 ax = gca;
 title("Elevation View")
-legend("Cross-Section / Bridge Depth")
 
 for memberNumber = 1:length(bridgeDiaphragmLocations)
     bridgeDiaphragmX = bridgeDiaphragmLocations(memberNumber); % get location of bridge diaphragm 
     line([bridgeDiaphragmX bridgeDiaphragmX],[0 bridgeNodeContainer(bridgeDiaphragmX).sectionHeight],'HandleVisibility', 'off')
 end
-
+legend() 
 ylabel("Height (mm)")
 xlabel("Distance along Beam (mm)")
 hold off

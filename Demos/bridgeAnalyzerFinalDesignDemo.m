@@ -220,7 +220,7 @@ bridgeProperties.webWidth = 80; % Width between main webs, used for Shear Analys
 
 % Standard Glue Depths 
 % Glue Thickness, Glue Depth
-mainDeckGlueProperties = constructGlueObject([10 10 15], [1.27 1.27*2 1.27*3]);
+mainDeckGlueProperties = constructGlueObject([10 10 10.27], [1.27 1.27*2 1.27*3]);
 
 bridgeDesign3_Spine = [
     % Used for actual geometry  calculations
@@ -391,9 +391,6 @@ end
 % Failure (Case 2), Web Member Shear Failure (3), Failure Mode (4) 
 % In other words, each will be a 9x1 array containing all these values. 
 for nodeNumber = 1:length(bridgeNodeContainer)
-    if nodeNumber == 401
-        disp("hi")
-    end
     IBN = bridgeNodeContainer(nodeNumber); % Get each individualNode 
     maxShearForce = abs(maxShearForceData(nodeNumber)); 
     maxBendingMoment = maxBendingMomentdata(nodeNumber); 
@@ -587,19 +584,18 @@ figure(Name="Elevation View",NumberTitle="off")
 hold on
 set(gca, 'YDir', 'reverse')
 ylim([-100 500])
-yline(0)
-plot(x,[bridgeNodeContainer.deckThickness])
-plot(x,[bridgeNodeContainer.sectionHeight])
+yline(0,"DisplayName","Top of Bridge")
+plot(x,[bridgeNodeContainer.deckThickness],"DisplayName","Bottom of Deck")
+plot(x,[bridgeNodeContainer.sectionHeight], "DisplayName","Bottom of Bridge")
 plot(x,[bridgeNodeContainer.nodeCentroid], "DisplayName","Node Centroid Depth")
 ax = gca;
 title("Elevation View")
-legend("Cross-Section / Bridge Depth")
 
 for memberNumber = 1:length(bridgeDiaphragmLocations)
     bridgeDiaphragmX = bridgeDiaphragmLocations(memberNumber); % get location of bridge diaphragm 
     line([bridgeDiaphragmX bridgeDiaphragmX],[0 bridgeNodeContainer(bridgeDiaphragmX).sectionHeight],'HandleVisibility', 'off')
 end
-
+legend() 
 ylabel("Height (mm)")
 xlabel("Distance along Beam (mm)")
 hold off

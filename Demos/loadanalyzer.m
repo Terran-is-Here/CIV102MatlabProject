@@ -30,8 +30,8 @@ bendingMomentDiagrami = zeros(n_train, simConfigs.resolution+1);
 trainLoadPositions = [-856 -680 -516	-340	-176	0]/dx; %right-most value is locomotive
 
 % == Uniform Train Weight ==
-% totalTrainWeight = 400; % in terms of Newtons
-% cartWeights = ones(1,3).*totalTrainWeight/3; % Assume that the cartWeights is arranged in Cart 2, Cart 1, Locomotive. 
+ %totalTrainWeight = 400; % in terms of Newtons
+%cartWeights = ones(1,3).*totalTrainWeight/3; % Assume that the cartWeights is arranged in Cart 2, Cart 1, Locomotive. 
 % trainLoads = ones(1,6).*totalTrainWeight/6*-1; %initial load is fully uniformly distributed
 
 % Custom Weight Section
